@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Súper Reto Matemático!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #292F36;
+            --light: #F7FFF7;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden; /* Evita scroll horizontal al abrir el menú */
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 4px solid var(--secondary);
+        }
+
+        h2 {
+            color: var(--secondary);
+            text-align: center;
+            font-size: 2rem;
+            margin-top: 0;
+        }
+
+        /* Formulario de Operaciones */
+        .calc-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .calc-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            width: 100px;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        select {
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            background-color: white;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: var(--dark);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 0px #e5cf5c;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0px #e5cf5c;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px #e5cf5c;
+        }
+
+        #calc-result {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 15px;
+            min-height: 35px;
+        }
+
+        /* Examen */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #eee;
+            padding: 10px 20px;
+            border-radius: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .facil { background-color: #4ECDC4; }
+        .medio { background-color: #FFA62B; }
+        .dificil { background-color: #FF6B6B; }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 3px solid var(--secondary);
+            color: var(--dark);
+            box-shadow: 0 4px 0px var(--secondary);
+            padding: 15px;
+        }
+
+        .option-btn:hover {
+            background-color: #e8fcfb;
+            box-shadow: 0 6px 0px var(--secondary);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            display: none;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+
+        #next-btn {
+            margin-top: 20px;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 0px #d9534f;
+            display: none;
+        }
+        
+        #next-btn:hover {
+            box-shadow: 0 6px 0px #d9534f;
+        }
+
+        /* PANEL LATERAL: FORMULARIO GEOMÉTRICO */
+        .btn-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 0px #3ab5ac;
+            z-index: 999;
+            padding: 0;
+        }
+
+        .btn-float:hover {
+            box-shadow: 0 8px 0px #3ab5ac;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px; /* Oculto por defecto */
+            width: 350px;
+            height: 100%;
+            background-color: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            overflow-y: auto;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .sidebar.open {
+            right: 0; /* Se muestra */
+        }
+
+        .sidebar-header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            box-shadow: none;
+            padding: 0;
+            width: auto;
+            height: auto;
+        }
+        .close-btn:hover {
+            transform: scale(1.1);
+            box-shadow: none;
+        }
+        .close-btn:active {
+            transform: scale(0.9);
+            box-shadow: none;
+        }
+
+        .formula-card {
+            padding: 20px;
+            border-bottom: 2px dashed #eee;
+            text-align: center;
+        }
+
+        .formula-card h4 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+        }
+
+        .formula-text {
+            background-color: var(--light);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--dark);
+            text-align: left;
+        }
+
+        .formula-text span {
+            color: var(--primary);
+        }
+
+        /* Dibujos SVG */
+        .shape-container {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @media (max-width: 600px) {
+            .options { grid-template-columns: 1fr; }
+            .sidebar { width: 100%; right: -100%; }
+            .btn-float { bottom: 20px; right: 20px; width: 60px; height: 60px; font-size: 1.5rem;}
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚀 ¡Súper Reto Matemático! 🧠</h1>
+    </header>
+
+    <div class="container">
+        
+        <!-- Formulario de Operaciones -->
+        <div class="card">
+            <h2>Calculadora Rápida</h2>
+            <div class="calc-form">
+                <div class="calc-row">
+                    <input type="number" id="num1" placeholder="Número">
+                    <select id="operator">
+                        <option value="+">➕ Suma</option>
+                        <option value="-">➖ Resta</option>
+                        <option value="*">✖️ Multiplicación</option>
+                        <option value="/">➗ División</option>
+                    </select>
+                    <input type="number" id="num2" placeholder="Número">
+                </div>
+                <button onclick="calcular()">¡Calcular!</button>
+                <div id="calc-result"></div>
+            </div>
+        </div>
+
+        <!-- Examen Épico -->
+        <div class="card" id="exam-container">
+            <h2>Examen Épico (100 Preguntas)</h2>
+            <div class="stats">
+                <span>Pregunta: <span id="q-number">1</span>/100</span>
+                <span>Puntos: <span id="score">0</span></span>
+                <span id="q-difficulty" class="badge facil">Fácil</span>
+            </div>
+            
+            <div class="question-text" id="question-text">
+                Cargando pregunta...
+            </div>
+
+            <div class="options" id="options-container">
+                <!-- Los botones se generan con JS -->
+            </div>
+
+            <div id="feedback" class="feedback"></div>
+            
+            <button id="next-btn" onclick="siguientePregunta()">Siguiente Pregunta ➡️</button>
+        </div>
+    </div>
+
+    <!-- BOTÓN PARA ABRIR EL PANEL -->
+    <button class="btn-float" onclick="toggleFormulario()" title="Ver Fórmulas">📏</button>
+
+    <!-- PANEL LATERAL (FORMULARIO) -->
+    <aside class="sidebar" id="sidebarFormulario">
+        <div class="sidebar-header">
+            <h3>📖 Formulario</h3>
+            <button class="close-btn" onclick="toggleFormulario()">✖</button>
+        </div>
+
+        <!-- Cuadrado -->
+        <div class="formula-card">
+            <h4>Cuadrado</h4>
+            <div class="shape-container">
+                <svg width="100" height="100">
+                    <rect x="10" y="10" width="80" height="80" fill="#4ECDC4" stroke="#292F36" stroke-width="4"/>
+                    <text x="45" y="9" font-size="12" fill="black">L</text>
+                    <text x="0" y="55" font-size="12" fill="black">L</text>
+                </svg>
+            </div>
+            <div class="formula-text">
+                Área: <span>Lado × Lado (L²)</span><br><br>
+                Perímetro: <span>4 × Lado (L+L+L+L)</span>
+            </div>
+        </div>
+
+        <!-- Rectángulo -->
+        <div class="formula-card">
+            <h4>Rectángulo</h4>
+            <div class="shape-container">
+                <svg width="140" height="100">
+                    <rect x="10" y="25" width="120" height="60" fill="#FFE66D" stroke="#292F36" stroke-width="4"/>
+                    <text x="60" y="20" font-size="12" fill="black">b (base)</text>
+                    <text x="135" y="60" font-size="12" fill="black" transform="rotate(90 135,60)">h (altura)</text>
+                </svg>
+            </div>
+            <div class="formula-text">
+                Área: <span>base × altura (b × h)</span><br><br>
+                Perímetro: <span>2b + 2h</span>
+            </div>
+        </div>
+
+        <!-- Triángulo -->
+        <div class="formula-card">
+            <h4>Triángulo</h4>
+            <div class="shape-container">
+                <svg width="120" height="100">
+                    <polygon points="60,10 110,90 10,90" fill="#FF6B6B" stroke="#292F36" stroke-width="4"/>
+                    <line x1="60" y1="10" x2="60" y2="90" stroke="#292F36" stroke-width="2" stroke-dasharray="4"/>
+                    <text x="65" y="60" font-size="12" fill="black">h</text>
+                    <text x="55" y="105" font-size="12" fill="black">b</text>
+                </svg>
+            </div>
+            <div class="formula-text">
+                Área: <span>(base × altura) ÷ 2</span><br><br>
+                Perímetro: <span>Lado + Lado + Lado</span>
+            </div>
+        </div>
+
+        <!-- Círculo -->
+        <div class="formula-card">
+            <h4>Círculo</h4>
+            <div class="shape-container">
+                <svg width="100" height="100">
+                    <circle cx="50" cy="50" r="40" fill="#FFA62B" stroke="#292F36" stroke-width="4"/>
+                    <line x1="50" y1="50" x2="90" y2="50" stroke="#292F36" stroke-width="3"/>
+                    <circle cx="50" cy="50" r="3" fill="#292F36"/>
+                    <text x="65" y="45" font-size="14" fill="black">r</text>
+                </svg>
+            </div>
+            <div class="formula-text">
+                Área: <span>π × radio² (π=3.14)</span><br><br>
+                Perímetro: <span>π × Diámetro</span>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        // Función para abrir y cerrar el Formulario Lateral
+        function toggleFormulario() {
+            const sidebar = document.getElementById("sidebarFormulario");
+            sidebar.classList.toggle("open");
+        }
+
+        // 1. Calculadora Básica
+        function calcular() {
+            const n1 = parseFloat(document.getElementById('num1').value);
+            const n2 = parseFloat(document.getElementById('num2').value);
+            const op = document.getElementById('operator').value;
+            const resDiv = document.getElementById('calc-result');
+
+            if (isNaN(n1) || isNaN(n2)) {
+                resDiv.innerText = "¡Ups! Ingresa dos números válidos.";
+                return;
+            }
+
+            let res = 0;
+            switch(op) {
+                case '+': res = n1 + n2; break;
+                case '-': res = n1 - n2; break;
+                case '*': res = n1 * n2; break;
+                case '/': 
+                    if(n2 === 0) { resDiv.innerText = "¡No puedes dividir entre cero!"; return; }
+                    res = n1 / n2; break;
+            }
+            resDiv.innerText = `Resultado: ${res.toFixed(2).replace('.00', '')} 🎉`;
+        }
+
+        // 2. Base de datos de preguntas
+        const baseQuestions = [
+            { q: "Sara tiene un terreno de 255.75 m². Si desea dividirlo en lotes de 51.15 m², ¿cuántos lotes de esta dimensión tendrá?", opts: ["4", "5", "6", "7"], ans: "5", diff: "medio", exp: "Dividimos el área total (255.75) entre el área de cada lote (51.15). El resultado es 5." },
+            { q: "Con lo que Luis guardó y los $150 de regalo, se compró patines de $900. ¿Qué ecuación indica cuánto tenía antes?", opts: ["x - 150 = 900", "x + 900 = 150", "x + 150 = 900", "150 - x = 900"], ans: "x + 150 = 900", diff: "medio", exp: "Si 'x' es lo guardado, al sumarle $150 obtenemos los $900." },
+            { q: "A 27°C el aire es gas, y a -195°C es líquido. ¿Cuál es la diferencia de temperaturas?", opts: ["168°C", "-168°C", "222°C", "-222°C"], ans: "222°C", diff: "medio", exp: "Restamos la menor de la mayor: 27 - (-195) = 27 + 195 = 222°C." },
+            { q: "Rodrigo compró un pantalón y una camisa por $225.40. La camisa costó $75.50, ¿cuánto costó el pantalón?", opts: ["$149.90", "$150.10", "$300.90", "$140.90"], ans: "$149.90", diff: "facil", exp: "225.40 - 75.50 = 149.90." },
+            { q: "Un submarino a -250 m se sumerge 130 m más. ¿A qué profundidad está ahora?", opts: ["-120 m", "-380 m", "120 m", "380 m"], ans: "-380 m", diff: "facil", exp: "-250 - 130 = -380 metros." },
+            { q: "Doña Juana tiene 3/4 kg de arroz y cocinó 2/3 de eso. ¿Qué fracción utilizó?", opts: ["1/2", "5/7", "5/12", "6/12 (o 1/2)"], ans: "6/12 (o 1/2)", diff: "dificil", exp: "(3/4) * (2/3) = 6/12 = 1/2." },
+            { q: "Para una rifa hay 50 boletos. Si compro 5, ¿cuál es mi probabilidad de ganar?", opts: ["1/5", "5/10", "1/10", "50/5"], ans: "1/10", diff: "facil", exp: "La probabilidad es 5/50, que simplificado es 1/10." },
+            { q: "Un tablero cuadrado de ajedrez tiene área de 121 cm². ¿Cuánto mide su lado?", opts: ["10 cm", "11 cm", "12 cm", "60.5 cm"], ans: "11 cm", diff: "medio", exp: "La raíz cuadrada de 121 es 11." },
+            { q: "El coche de mi vecino consumió 30 litros en 390 km. ¿Cuántos requiere para 520 km?", opts: ["40 litros", "35 litros", "45 litros", "50 litros"], ans: "40 litros", diff: "dificil", exp: "Regla de 3: (30 / 390) * 520 = 40." },
+            { q: "Un sillón de $3,800 tiene un descuento del 15%. ¿Cuánto se paga?", opts: ["$3,230", "$570", "$4,370", "$3,500"], ans: "$3,230", diff: "medio", exp: "Descuento de $570. $3800 - $570 = $3230." },
+            { q: "Si al doble de un número le aumentamos 6, obtenemos 42. ¿Cuál es la ecuación?", opts: ["2x - 6 = 42", "x + 6 = 42", "2x + 6 = 42", "2x = 42 + 6"], ans: "2x + 6 = 42", diff: "facil", exp: "El doble es 2x, aumentar 6 es +6, igual a 42." }
+        ];
+
+        // Función para generar dinámicamente las preguntas faltantes
+        function generateQuestions(targetCount) {
+            let qArray = [...baseQuestions];
+            let count = qArray.length;
+            
+            const templates = [
+                () => { // Área Rectángulo
+                    let b = Math.floor(Math.random() * 10) + 5;
+                    let h = Math.floor(Math.random() * 10) + 5;
+                    let ans = b * h;
+                    return {
+                        q: `Un rectángulo tiene una base de ${b} cm y una altura de ${h} cm. ¿Cuál es su área?`,
+                        opts: [`${ans} cm²`, `${(b+h)*2} cm²`, `${ans + 5} cm²`, `${ans - b} cm²`],
+                        ans: `${ans} cm²`,
+                        diff: "facil",
+                        exp: `Puedes consultar tu formulario: Área = base × altura. ${b} × ${h} = ${ans} cm².`
+                    };
+                },
+                () => { // Álgebra
+                    let a = Math.floor(Math.random() * 5) + 2;
+                    let x = Math.floor(Math.random() * 10) + 2;
+                    let b = Math.floor(Math.random() * 20) + 5;
+                    let c = (a * x) + b;
+                    return {
+                        q: `Resuelve la siguiente ecuación: ${a}x + ${b} = ${c}. ¿Cuánto vale x?`,
+                        opts: [`${x}`, `${x + 1}`, `${x - 1}`, `${x * 2}`],
+                        ans: `${x}`,
+                        diff: "medio",
+                        exp: `Restamos ${b} de ambos lados para obtener ${a}x = ${c - b}. Luego dividimos entre ${a}.`
+                    };
+                },
+                () => { // Área Cuadrado
+                    let l = Math.floor(Math.random() * 10) + 4;
+                    let ans = l * l;
+                    return {
+                        q: `Si el lado de un cuadrado mide ${l} metros. ¿Cuál es su área?`,
+                        opts: [`${ans} m²`, `${l*4} m²`, `${ans+l} m²`, `${ans-2} m²`],
+                        ans: `${ans} m²`,
+                        diff: "facil",
+                        exp: `Mira el formulario: El área de un cuadrado es lado al cuadrado (${l} × ${l} = ${ans}).`
+                    };
+                },
+                () => { // Área Triángulo
+                    let b = (Math.floor(Math.random() * 8) + 2) * 2; 
+                    let h = Math.floor(Math.random() * 10) + 5;
+                    let ans = (b * h) / 2;
+                    return {
+                        q: `Un triángulo tiene una base de ${b} cm y una altura de ${h} cm. ¿Cuál es su área?`,
+                        opts: [`${ans} cm²`, `${b*h} cm²`, `${ans + 4} cm²`, `${ans - 3} cm²`],
+                        ans: `${ans} cm²`,
+                        diff: "medio",
+                        exp: `Fórmula del triángulo (b × h) ÷ 2.  (${b} × ${h}) ÷ 2 = ${ans} cm².`
+                    };
+                },
+                () => { // Números negativos
+                    let n1 = -1 * (Math.floor(Math.random() * 30) + 10);
+                    let n2 = -1 * (Math.floor(Math.random() * 30) + 10);
+                    let ans = n1 + n2;
+                    return {
+                        q: `Un buzo está a ${n1} metros y desciende otros ${Math.abs(n2)} metros. ¿A qué nivel se encuentra?`,
+                        opts: [`${ans} m`, `${n1 - n2} m`, `${Math.abs(ans)} m`, `0 m`],
+                        ans: `${ans} m`,
+                        diff: "facil",
+                        exp: `Como desciende, sumamos dos valores negativos: ${n1} + (${n2}) = ${ans}.`
+                    }
+                }
+            ];
+
+            while(count < targetCount) {
+                let tpl = templates[Math.floor(Math.random() * templates.length)];
+                let newQ = tpl();
+                newQ.opts = newQ.opts.sort(() => Math.random() - 0.5);
+                qArray.push(newQ);
+                count++;
+            }
+            return qArray;
+        }
+
+        const allQuestions = generateQuestions(100);
+        let currentQIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const qText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options-container");
+        const feedbackDiv = document.getElementById("feedback");
+        const nextBtn = document.getElementById("next-btn");
+        const scoreSpan = document.getElementById("score");
+        const qNumberSpan = document.getElementById("q-number");
+        const diffSpan = document.getElementById("q-difficulty");
+
+        function loadQuestion() {
+            isAnswered = false;
+            feedbackDiv.style.display = "none";
+            nextBtn.style.display = "none";
+            
+            const q = allQuestions[currentQIndex];
+            
+            qNumberSpan.innerText = currentQIndex + 1;
+            qText.innerText = q.q;
+            
+            diffSpan.innerText = q.diff.charAt(0).toUpperCase() + q.diff.slice(1);
+            diffSpan.className = `badge ${q.diff}`;
+
+            const shuffledOpts = [...q.opts].sort(() => Math.random() - 0.5);
+            
+            optionsContainer.innerHTML = "";
+            shuffledOpts.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, opt, q.ans, q.exp);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selected, correct, explanation) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const buttons = optionsContainer.querySelectorAll("button");
+            buttons.forEach(b => {
+                b.disabled = true;
+                b.style.cursor = "not-allowed";
+                if(b.innerText === correct) {
+                    b.style.backgroundColor = "#d4edda";
+                    b.style.borderColor = "#28a745";
+                }
+            });
+
+            if (selected === correct) {
+                btn.style.backgroundColor = "#d4edda";
+                btn.style.borderColor = "#28a745";
+                feedbackDiv.className = "feedback correct";
+                feedbackDiv.innerHTML = `<strong>¡Correcto! 🎉</strong><br>${explanation}`;
+                score += 10;
+                scoreSpan.innerText = score;
+            } else {
+                btn.style.backgroundColor = "#f8d7da";
+                btn.style.borderColor = "#dc3545";
+                feedbackDiv.className = "feedback incorrect";
+                feedbackDiv.innerHTML = `<strong>¡Oops! La respuesta correcta era: ${correct}</strong><br>${explanation}`;
+            }
+
+            if(currentQIndex < allQuestions.length - 1) {
+                nextBtn.style.display = "block";
+            } else {
+                feedbackDiv.innerHTML += `<br><br><strong>¡FIN DEL JUEGO! Puntuación final: ${score} / 1000</strong>`;
+            }
+        }
+
+        function siguientePregunta() {
+            if(currentQIndex < allQuestions.length - 1) {
+                currentQIndex++;
+                loadQuestion();
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
